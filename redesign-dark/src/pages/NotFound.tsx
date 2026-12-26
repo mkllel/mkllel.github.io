@@ -8,7 +8,6 @@ const NotFound = () => {
     title: '페이지를 찾을 수 없습니다',
     description: '요청한 포트폴리오 페이지를 찾을 수 없습니다.',
     path: pathname,
-    noIndex: true,
   });
 
   return (

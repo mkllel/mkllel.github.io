@@ -1,6 +1,6 @@
 # Project thumbnails
 
-## Public project HTML and sitemap
+## Public project HTML
 
 `npm run sync:projects` anonymously reads only public portfolio documents and
 saves their display fields in `content/public-projects.json`. This snapshot
@@ -12,12 +12,13 @@ stops deployment.
 `npm run build` uses that snapshot offline to generate `dist/portfolio/index.html`
 and `dist/portfolio/<id>/index.html`, with project-specific metadata and visible
 HTML rendered by the same article/card components as the app. GitHub Pages can
-serve these real paths without the 404 JavaScript fallback. The sitemap is
-generated from the same IDs; only genuinely missing routes use `404.html`.
+serve these real paths without the 404 JavaScript fallback; only genuinely missing routes use `404.html`.
+The site is intentionally excluded from search: every page inherits the `noindex`
+tag in `index.html`, `robots.txt` blocks AI crawlers, and no sitemap is generated.
 
 `npm run deploy` refreshes public data before building. New/deleted/private
 projects and text changes update immediately in the running Firebase app, but
-the static HTML, link previews and sitemap require a fresh build/deployment.
+the static HTML and link previews require a fresh build/deployment.
 In particular, making a previously published project private requires a new
 deployment to remove its generated HTML; cached/indexed copies can persist.
 Do not publish a manually built, stale snapshot. The build clears its generated
@@ -32,7 +33,7 @@ python3 -m http.server 4174 --bind 127.0.0.1 --directory dist
 ```
 
 The static server redirects extensionless directory URLs to their trailing-slash
-form, then returns 200. Canonical URLs and the sitemap use that final slash form;
+form, then returns 200. Canonical URLs use that final slash form;
 existing links and project IDs are retained.
 
 ## Thumbnail generation

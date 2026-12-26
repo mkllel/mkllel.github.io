@@ -44,23 +44,6 @@ const AdminRoute = () => {
 
   useEffect(() => {
     document.title = view === 'admin' ? '관리자 대시보드 | 이민규' : '관리자 인증 | 이민규';
-    const existingRobots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    const robots = existingRobots ?? document.createElement('meta');
-    const previousContent = existingRobots?.content;
-
-    if (!existingRobots) {
-      robots.name = 'robots';
-      document.head.appendChild(robots);
-    }
-    robots.content = 'noindex,nofollow';
-
-    return () => {
-      if (existingRobots) {
-        robots.content = previousContent ?? '';
-      } else {
-        robots.remove();
-      }
-    };
   }, [view]);
 
   if (view === 'loading') {

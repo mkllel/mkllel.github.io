@@ -1,7 +1,7 @@
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
-import { decodePublicProjects, renderSitemap } from './public-projects.mjs';
+import { decodePublicProjects } from './public-projects.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const env = { ...loadEnv('production', root, 'VITE_'), ...process.env };
@@ -26,5 +26,4 @@ await mkdir(directory, { recursive: true });
 const temporary = new URL('public-projects.json.tmp', directory);
 await writeFile(temporary, JSON.stringify({ fetchedAt: new Date().toISOString(), projects }, null, 2) + '\n');
 await rename(temporary, new URL('public-projects.json', directory));
-await writeFile(new URL('../public/sitemap.xml', import.meta.url), renderSitemap(projects));
-console.log(`Saved ${projects.length} public projects and refreshed the sitemap. No Firebase writes.`);
+console.log(`Saved ${projects.length} public projects. No Firebase writes.`);

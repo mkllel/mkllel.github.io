@@ -74,8 +74,7 @@ redesign-dark/
     fonts/               # Pretendard, NanumSquare 로컬 폰트
     picture/             # 프로필 및 Open Graph 이미지
     404.html             # GitHub Pages SPA 경로 복구
-    robots.txt
-    sitemap.xml
+    robots.txt           # AI 크롤러 차단
   firestore.rules
   firestore.indexes.json
   storage.rules
@@ -98,7 +97,8 @@ redesign-dark/
 - 프로젝트 공개·비공개 설정과 주요 프로젝트 순서 관리
 - 관리자 작성 화면의 기본 미리보기와 상세 페이지형 미리보기
 - 데스크톱·태블릿·모바일 반응형 레이아웃
-- 페이지별 메타데이터, Open Graph, JSON-LD, sitemap, robots.txt
+- 페이지별 메타데이터와 Open Graph 링크 미리보기
+- 검색 제외 정책(noindex)과 AI 크롤러 차단(robots.txt)
 - GitHub Pages 직접 경로 접근을 위한 SPA fallback
 
 ## Deployment

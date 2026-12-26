@@ -3,7 +3,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { build } from 'vite';
 import react from '@vitejs/plugin-react-swc';
-import { renderSitemap, validatePublicProjects } from './public-projects.mjs';
+import { validatePublicProjects } from './public-projects.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { projects } = JSON.parse(await readFile(new URL('../content/public-projects.json', import.meta.url), 'utf8'));
@@ -41,8 +41,7 @@ try {
     await mkdir(directory, { recursive: true });
     await writeFile(new URL('index.html', directory), html);
   }
-  await writeFile(new URL('sitemap.xml', dist), renderSitemap(projects));
-  console.log(`Generated ${pages.length} static project pages with metadata, content and sitemap.`);
+  console.log(`Generated ${pages.length} static project pages with metadata and content.`);
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }

@@ -37,7 +37,6 @@ const PortfolioDetail = () => {
     description: project?.summary ?? '이민규의 프로젝트 사례 연구입니다.',
     path: `/portfolio/${id ?? ''}`,
     type: 'article',
-    noIndex: !loading && !project,
   });
 
   useEffect(() => {

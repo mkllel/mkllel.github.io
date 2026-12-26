@@ -161,7 +161,6 @@ test('detail failures stay retryable and recovery restores the article and metad
     assert.match(html, /role="alert"/);
     assert.doesNotMatch(html, /프로젝트를 찾을 수 없습니다/);
     assert.match(html, /href="\/portfolio"/);
-    assert.equal(page.metadata.noIndex, true);
     page.retry();
     assert.match(page.html(), /프로젝트를 불러오는 중/);
     assert.doesNotMatch(page.html(), /role="alert"/);
@@ -172,7 +171,6 @@ test('detail failures stay retryable and recovery restores the article and metad
   assert.match(page.html(), /Project first/);
   assert.doesNotMatch(page.html(), /role="alert"|불러오는 중/);
   assert.equal(page.metadata.title, 'Project first');
-  assert.equal(page.metadata.noIndex, false);
   page.unmount();
 });
 
@@ -187,7 +185,6 @@ for (const result of ['missing', 'private', 'denied']) {
     await settle();
     assert.match(page.html(), /프로젝트를 찾을 수 없습니다/);
     assert.doesNotMatch(page.html(), /다시 시도|Private content|불러오지 못했습니다/);
-    assert.equal(page.metadata.noIndex, true);
     page.unmount();
   });
 }
@@ -229,7 +226,6 @@ test('detail clears previous content when there is no project ID', async () => {
   assert.equal(requests.length, 1);
   assert.match(page.html(), /프로젝트를 찾을 수 없습니다/);
   assert.doesNotMatch(page.html(), /Project first|다시 시도/);
-  assert.equal(page.metadata.noIndex, true);
   page.unmount();
 });
 

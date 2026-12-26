@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { decodePublicProjects, renderSitemap, validatePublicProjects } from '../scripts/public-projects.mjs';
+import { decodePublicProjects, validatePublicProjects } from '../scripts/public-projects.mjs';
 import { loadTypeScript } from './load-typescript.mjs';
 
 const { renderProjectPage } = loadTypeScript(new URL('../src/projectPages.tsx', import.meta.url));
@@ -17,8 +17,7 @@ test('static pages contain escaped per-project metadata and shared visible conte
   assert.equal(result.path, '/portfolio/public-id');
   assert.match(result.metadata, /Public &lt;project&gt; &amp; Test/);
   assert.match(result.metadata, /rel="canonical" href="https:\/\/mkllel.github.io\/portfolio\/public-id\/"/);
-  assert.match(result.metadata, /name="robots" content="index, follow"/);
-  assert.ok(!result.metadata.includes('noindex'));
+  assert.ok(!result.metadata.includes('name="robots"'), 'robots policy is inherited from index.html');
   assert.match(result.body, /<h2>Problem<\/h2>/);
   assert.ok(result.body.includes('A <strong>real</strong> problem.'));
   assert.ok(result.body.includes('Subtitle\n\nSummary paragraph.'));
@@ -26,18 +25,12 @@ test('static pages contain escaped per-project metadata and shared visible conte
   assert.ok(result.body.includes('프로젝트 PDF 보기'));
 });
 
-test('list links and sitemap share exactly the current public project IDs', () => {
+test('list links include the current public project IDs', () => {
   const projects = [project, { ...project, id: 'new-id', title: 'Newest' }];
   const list = renderProjectPage(projects);
-  const sitemap = renderSitemap(projects);
   for (const item of projects) {
     assert.ok(list.body.includes(`href="/portfolio/${item.id}"`));
-    assert.ok(sitemap.includes(`/portfolio/${item.id}/</loc>`));
   }
-  assert.equal((sitemap.match(/<url>/g) || []).length, 4);
-  assert.ok(!sitemap.includes('/admin'));
-  assert.ok(!sitemap.includes('/blog'));
-  assert.equal((renderSitemap([]).match(/<url>/g) || []).length, 2);
 });
 
 test('private projects, duplicate IDs and unsafe output paths fail closed', () => {

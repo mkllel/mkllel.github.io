@@ -22,7 +22,6 @@ export function renderProjectPage(projects: PortfolioProject[], id?: string) {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="MinKyu Lee" />
-    <meta name="robots" content="index, follow" />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content={project ? 'article' : 'website'} />
     <meta property="og:url" content={canonical} />
