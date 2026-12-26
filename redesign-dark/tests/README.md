@@ -103,6 +103,20 @@ The persistence tests call the app's actual create/update helpers against the
 emulator to verify unnamed resource links, empty fields and partial updates.
 Storage uploads are not part of these tests.
 
+## Storage Rules
+
+```sh
+firebase emulators:exec --only firestore,storage --project demo-portfolio-rules "node --test tests/storage.rules.test.mjs"
+```
+
+Covers opening an image without login, denied folder listing, and administrator
+upload, replacement and deletion. `get` also exposes file metadata, including the
+download token, so image privacy still depends on the path staying unknown.
+
+As of 2026-12-26 production runs its older 2025-05-26 rules with only `read`
+narrowed to `get`. This directory's `storage.rules` additionally limits writes to
+administrators and has not been deployed. Compare with the active rules first.
+
 ## Rule Deployment
 
 On 2026-09-05, this rules file was synchronized with the active

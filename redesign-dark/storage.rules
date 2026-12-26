@@ -14,7 +14,7 @@ service firebase.storage {
       return isSignedIn() && (
         request.auth.token.admin == true ||
         isBootstrapAdmin() ||
-        exists(/databases/(default)/documents/admins/$(request.auth.uid))
+        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid))
       );
     }
 
@@ -25,9 +25,9 @@ service firebase.storage {
       );
     }
 
-    // 공개 이미지 읽기 허용
+    // 주소를 아는 이미지만 열 수 있고, 목록 조회(list)는 허용하지 않는다.
     match /images/{allPaths=**} {
-      allow read: if true;
+      allow get: if true;
     }
 
     match /images/blog/{postId}/{fileName} {
