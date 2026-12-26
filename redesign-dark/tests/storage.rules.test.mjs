@@ -15,9 +15,9 @@ for (const address of [storageAddress, firestoreAddress]) {
 const apps = [];
 const bootstrapUid = 'KtZLKuzl56QzPLiFVRVfovWVapz2';
 
-function client(name, uid) {
+function client(name, uid, claims = {}) {
   const app = initializeApp({ projectId, apiKey: 'emulator-only', storageBucket: `${projectId}.appspot.com` }, name);
-  const token = uid ? { mockUserToken: { sub: uid } } : {};
+  const token = uid ? { mockUserToken: { sub: uid, ...claims } } : {};
   const storage = getStorage(app);
   storage.maxOperationRetryTime = storage.maxUploadRetryTime = 3000;
   const [host, port] = storageAddress.split(':');
@@ -30,6 +30,7 @@ const admin = client('storage-admin', bootstrapUid);
 const delegate = client('storage-delegate', 'registered-admin');
 const member = client('storage-member', 'ordinary-user');
 const visitor = client('storage-visitor');
+const claimOnly = client('storage-claim', 'unregistered-admin', { admin: true });
 const image = new Uint8Array([137, 80, 78, 71]);
 const metadata = { contentType: 'image/png' };
 const path = 'images/portfolio/project-id/image.png';
@@ -66,12 +67,18 @@ test('administrators keep upload, download URL, replace and delete', async () =>
   }
 });
 
-if (!process.env.LIVE_RULES) {
-  test('visitors and ordinary accounts cannot write or delete images', async () => {
-    for (const storage of [visitor, member]) {
-      await denied(uploadBytes(ref(storage, 'images/portfolio/id/x.png'), image, metadata));
-      await denied(uploadBytes(ref(storage, path), image, metadata));
-      await denied(deleteObject(ref(storage, path)));
-    }
-  });
-}
+test('visitors and ordinary accounts cannot write or delete images', async () => {
+  for (const storage of [visitor, member, claimOnly]) {
+    await denied(uploadBytes(ref(storage, 'images/portfolio/id/x.png'), image, metadata));
+    await denied(uploadBytes(ref(storage, path), image, metadata));
+    await denied(deleteObject(ref(storage, path)));
+  }
+});
+
+test('uploads accept images up to 10MB only', async () => {
+  const target = ref(admin, 'images/portfolio/id/limit.png');
+  await uploadBytes(target, new Uint8Array(6 * 1024 * 1024), metadata);
+  await deleteObject(target);
+  await denied(uploadBytes(target, new Uint8Array(10 * 1024 * 1024), metadata));
+  await denied(uploadBytes(target, image, { contentType: 'text/html' }));
+});

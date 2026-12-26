@@ -113,9 +113,8 @@ Covers opening an image without login, denied folder listing, and administrator
 upload, replacement and deletion. `get` also exposes file metadata, including the
 download token, so image privacy still depends on the path staying unknown.
 
-As of 2026-12-26 production runs its older 2025-05-26 rules with only `read`
-narrowed to `get`. This directory's `storage.rules` additionally limits writes to
-administrators and has not been deployed. Compare with the active rules first.
+Writes are limited to administrators and to JPEG, PNG, WebP or GIF files under 10MB.
+Compare with the active rules before deploying.
 
 ## Rule Deployment
 

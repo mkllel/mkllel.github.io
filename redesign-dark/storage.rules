@@ -12,7 +12,6 @@ service firebase.storage {
 
     function isAdmin() {
       return isSignedIn() && (
-        request.auth.token.admin == true ||
         isBootstrapAdmin() ||
         firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid))
       );
@@ -20,7 +19,7 @@ service firebase.storage {
 
     function isValidImageWrite() {
       return request.resource == null || (
-        request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.size < 10 * 1024 * 1024 &&
         request.resource.contentType.matches('image/(jpeg|png|webp|gif)')
       );
     }
