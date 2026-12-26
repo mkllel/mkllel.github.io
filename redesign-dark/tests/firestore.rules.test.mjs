@@ -147,7 +147,7 @@ test('blog reads, queries and writes are admin-only', async () => {
 });
 
 test('real project persistence supports unnamed links, cleared fields and partial updates', async () => {
-  const id = await operations.createPortfolioProject({ ...fields,
+  const { id } = await operations.createPortfolioProject({ ...fields,
     link: 'https://example.com/original',
     resourceLinks: [{ url: ' https://example.com/file.pdf ', label: undefined }],
   });
@@ -182,7 +182,7 @@ test('real blog persistence clears an existing category', async () => {
 });
 
 test('tree layout and parent links persist through create, edit and mode changes', async () => {
-  const id = await operations.createPortfolioProject({...fields,
+  const { id } = await operations.createPortfolioProject({...fields,
     architecture: ['Host', 'Development', 'Operations'], architectureLayout: 'tree', architectureParents: [null, 0, 0],
   });
   const ref = project(admin, id);

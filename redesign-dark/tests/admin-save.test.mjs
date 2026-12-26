@@ -14,8 +14,10 @@ function createHarness(api) {
   const states = [];
   const exports = {};
   const timers = [];
+  const confirmations = [];
   vm.runInNewContext(outputText, {
     exports,
+    window: { confirm: message => { confirmations.push(message); return api.confirm; } },
     require(name) {
       if (name === 'react') return {
         useState(initial) {
@@ -38,6 +40,7 @@ function createHarness(api) {
     get error() { return states[3]; },
     get success() { return states[4]; },
     timers,
+    confirmations,
   };
 }
 
@@ -59,7 +62,7 @@ for (const [handler, operation, editing] of cases) {
         calls.push(args);
         return shouldFail
           ? new Promise((_, reject) => { rejectSave = reject; })
-          : Promise.resolve();
+          : Promise.resolve({ leftoverPublicPaths: [] });
       },
     });
     const draft = { title: 'Unsaved title', content: 'Blog body', description: 'Project body',
@@ -103,3 +106,28 @@ for (const handler of ['handleUpdateBlogPost', 'handleUpdateProject']) {
     assert.equal(harness.success, '');
   });
 }
+
+test('public originals are removed only after confirmation and never when another post uses them', async () => {
+  const run = async (confirm, unused) => {
+    const deleted = [];
+    const harness = createHarness({
+      confirm,
+      updatePortfolioProject: async () => ({ leftoverPublicPaths: ['images/a.png', 'images/b.png'] }),
+      findUnusedPublicImages: async () => unused,
+      deletePublicImages: async paths => deleted.push(...paths),
+    });
+    await harness.actions.handleUpdateProject({ id: 'private-post' });
+    assert.ok(harness.success);
+    return { deleted, harness };
+  };
+  const accepted = await run(true, ['images/a.png', 'images/b.png']);
+  assert.deepEqual(accepted.deleted, ['images/a.png', 'images/b.png']);
+  assert.equal(accepted.harness.error, '');
+  const declined = await run(false, ['images/a.png', 'images/b.png']);
+  assert.deepEqual(declined.deleted, []);
+  assert.match(declined.harness.error, /2개가 남아/);
+  const shared = await run(true, []);
+  assert.deepEqual(shared.deleted, []);
+  assert.equal(shared.harness.confirmations.length, 0);
+  assert.ok(shared.harness.error);
+});

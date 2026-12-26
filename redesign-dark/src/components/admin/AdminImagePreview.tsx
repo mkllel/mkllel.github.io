@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ImageOff } from 'lucide-react';
+import usePrivateImages from './hooks/usePrivateImages';
 
 interface AdminImagePreviewProps {
   src?: string;
@@ -17,9 +18,10 @@ const extractFileName = (imageUrl: string): string => {
 };
 
 const AdminImagePreview = ({ src, alt }: AdminImagePreviewProps) => {
-  const [hasError, setHasError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const displaySrc = usePrivateImages(src || '')(src || '');
 
-  if (!src || hasError) {
+  if (!src || failedSrc === displaySrc) {
     return (
       <div
         className="admin-list-image-placeholder mb-3"
@@ -34,12 +36,12 @@ const AdminImagePreview = ({ src, alt }: AdminImagePreviewProps) => {
   return (
     <div className="mb-3">
       <img
-        src={src}
+        src={displaySrc}
         alt={alt}
         className="w-full h-40 object-cover rounded-md"
         loading="lazy"
         decoding="async"
-        onError={() => setHasError(true)}
+        onError={() => setFailedSrc(displaySrc)}
       />
       <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">
         파일명: {extractFileName(src)}

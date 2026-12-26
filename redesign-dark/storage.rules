@@ -29,6 +29,12 @@ service firebase.storage {
       allow get: if true;
     }
 
+    // 비공개 프로젝트 이미지. 관리자만 읽을 수 있어 메타데이터의 다운로드 토큰도 노출되지 않는다.
+    match /private/{allPaths=**} {
+      allow read: if isAdmin();
+      allow write: if isAdmin() && isValidImageWrite();
+    }
+
     match /images/blog/{postId}/{fileName} {
       allow write: if isAdmin() && isValidImageWrite();
     }

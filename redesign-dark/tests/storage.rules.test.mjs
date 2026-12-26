@@ -75,6 +75,23 @@ test('visitors and ordinary accounts cannot write or delete images', async () =>
   }
 });
 
+test('private images are readable and writable by administrators only', async () => {
+  const target = 'private/portfolio/project-id/secret.png';
+  await uploadBytes(ref(admin, target), image, metadata);
+  for (const storage of [admin, delegate]) {
+    assert.equal((await getBytes(ref(storage, target))).byteLength, image.byteLength);
+    await listAll(ref(storage, 'private/portfolio'));
+  }
+  for (const storage of [visitor, member, claimOnly]) {
+    await denied(getBytes(ref(storage, target)));
+    await denied(getDownloadURL(ref(storage, target)));
+    await denied(listAll(ref(storage, 'private/portfolio/project-id')));
+    await denied(uploadBytes(ref(storage, target), image, metadata));
+    await denied(deleteObject(ref(storage, target)));
+  }
+  await deleteObject(ref(admin, target));
+});
+
 test('uploads accept images up to 10MB only', async () => {
   const target = ref(admin, 'images/portfolio/id/limit.png');
   await uploadBytes(target, new Uint8Array(6 * 1024 * 1024), metadata);

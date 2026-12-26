@@ -26,6 +26,7 @@ function formHarness(selectedProject = null) {
       useMemo: fn => fn(),
     },
     'react/jsx-runtime': { jsx: node, jsxs: node },
+    './hooks/usePrivateImages': { __esModule: true, default: () => value => value },
     '../../utils/firebaseAdmin': { uploadBlogContentImages() { throw new Error('Unexpected upload'); } },
   }).default;
   function find(predicate) {

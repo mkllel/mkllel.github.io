@@ -6,10 +6,11 @@ import { getProjectResourceLinks } from '../../data/portfolioContent';
 import { toPortfolioDetailProject, type PortfolioDetailProject } from '../../data/portfolioDetailContent';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import ProjectMarkdown from '../ProjectMarkdown';
+import ProjectMarkdown, { imageUrlTransform } from '../ProjectMarkdown';
 import ProjectSystemFlow from '../ProjectSystemFlow';
 import { normalizeResourceLinks } from '../../utils/portfolioFields';
 import ProjectFlowEditor from './ProjectFlowEditor';
+import usePrivateImages from './hooks/usePrivateImages';
 import { getProjectFlow, toProjectFlowFields, validateProjectFlow, type ProjectFlow } from '../../utils/projectFlow';
 
 const DetailPagePreview = ({ project }: { project: PortfolioDetailProject }) => {
@@ -143,6 +144,10 @@ const PortfolioForm: React.FC<PortfolioFormProps> = ({
     if (imageFile && imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
   }, [imageFile, imagePreviewUrl]);
 
+  const showPrivateImages = usePrivateImages(
+    [description, imagePreviewUrl, ...galleryImages.map(image => image.url)].join('\n'),
+  );
+
   const detailPreviewProject = useMemo(() => {
     const technologyList = technologies.split(',').map(tech => tech.trim()).filter(Boolean);
     const flowFields = toProjectFlowFields(flow);
@@ -150,24 +155,24 @@ const PortfolioForm: React.FC<PortfolioFormProps> = ({
     return toPortfolioDetailProject({
       id: selectedProject?.id || 'detail-preview',
       title: title.trim() || '프로젝트 제목',
-      description: description.trim() || '## 상세 내용\n\n프로젝트 설명을 입력하면 이곳에 표시됩니다.',
+      description: showPrivateImages(description.trim()) || '## 상세 내용\n\n프로젝트 설명을 입력하면 이곳에 표시됩니다.',
       summary: summary.trim(),
       role: role.trim(),
       outcome: outcome.trim(),
       ...flowFields,
       architecture: flowFields.architecture.map(label => label || '항목 이름'),
-      imageUrl: imagePreviewUrl,
+      imageUrl: showPrivateImages(imagePreviewUrl || '') || undefined,
       imageCaption: imageCaption.trim(),
       link: link.trim() || undefined,
       resourceLinks,
-      galleryImages,
+      galleryImages: galleryImages.map(image => ({ ...image, url: showPrivateImages(image.url) })),
       technologies: technologyList,
       category: category || undefined,
       featured,
       isPrivate,
       createdAt: selectedProject?.createdAt || new Date(),
     });
-  }, [flow, category, description, featured, galleryImages, imageCaption, imagePreviewUrl, isPrivate, link, outcome, resourceLinks, role, selectedProject, summary, technologies, title]);
+  }, [flow, category, description, featured, galleryImages, imageCaption, imagePreviewUrl, isPrivate, link, outcome, resourceLinks, role, selectedProject, showPrivateImages, summary, technologies, title]);
 
   // 프로젝트 카테고리 목록
   const categories = [
@@ -270,7 +275,7 @@ const PortfolioForm: React.FC<PortfolioFormProps> = ({
       if (!projectId) {
         projectId = 'temp-' + Date.now();
       }
-      const urls = await uploadBlogContentImages(contentImages, projectId);
+      const urls = await uploadBlogContentImages(contentImages, projectId, isPrivate);
       let newDescription = description;
       urls.forEach(url => {
         newDescription += `\n\n![포트폴리오 이미지](${url})\n`;
@@ -518,8 +523,8 @@ return hello;
                     )}
                   </div>
                   <div className="markdown-preview markdown-preview--admin">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {description || '프로젝트 설명을 입력하면 이곳에 표시됩니다.'}
+                    <ReactMarkdown remarkPlugins={[remarkGfm]} urlTransform={imageUrlTransform}>
+                      {showPrivateImages(description) || '프로젝트 설명을 입력하면 이곳에 표시됩니다.'}
                     </ReactMarkdown>
                   </div>
                 </div>
@@ -773,7 +778,7 @@ return hello;
                 <div className="border border-gray-300 dark:border-gray-600 rounded-md p-4 bg-gray-50 dark:bg-gray-800">
                   <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">현재 이미지:</p>
                   <img
-                    src={selectedProject.imageUrl}
+                    src={showPrivateImages(selectedProject.imageUrl)}
                     alt="현재 프로젝트 이미지"
                     className="w-full max-h-60 object-contain rounded-md border border-gray-200 dark:border-gray-700"
                   />

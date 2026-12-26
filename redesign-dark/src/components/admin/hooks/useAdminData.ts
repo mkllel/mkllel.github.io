@@ -11,7 +11,9 @@ import {
   createPortfolioProject,
   updatePortfolioProject,
   saveFeaturedProjectOrder,
-  deletePortfolioProject
+  deletePortfolioProject,
+  deletePublicImages,
+  findUnusedPublicImages
 } from '../../../utils/firebaseAdmin';
 import type { BlogPost, PortfolioProject } from '../../../utils/firebase';
 
@@ -35,6 +37,26 @@ interface UseAdminDataResult {
   handleDeleteProject: (projectId?: string) => Promise<void>;
   handleSaveFeaturedOrder: (projectIds: string[]) => Promise<void>;
 }
+
+// 글은 이미 저장된 뒤이므로 여기서 실패해도 저장 실패로 처리하지 않고 남은 공개 이미지만 안내한다.
+const removeLeftoverPublicImages = async (paths: string[]): Promise<string> => {
+  if (paths.length === 0) return '';
+
+  try {
+    const unused = await findUnusedPublicImages(paths);
+    if (unused.length > 0) {
+      const confirmed = window.confirm(
+        `이미지를 비공개 저장소로 옮겼습니다. 공개 저장소에 남은 원본 ${unused.length}개를 삭제할까요?\n\n삭제하지 않으면 기존 주소로 계속 열 수 있습니다.`,
+      );
+      if (confirmed) await deletePublicImages(unused);
+      else return `글은 저장했지만 공개 이미지 ${unused.length}개가 남아 있습니다.`;
+    }
+    return unused.length < paths.length ? '다른 글에서도 쓰는 이미지는 공개 저장소에 남겨 두었습니다.' : '';
+  } catch (error) {
+    console.error('공개 이미지 정리 오류:', error);
+    return '글은 저장했지만 공개 이미지를 정리하지 못했습니다.';
+  }
+};
 
 const useAdminData = (): UseAdminDataResult => {
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
@@ -184,7 +206,8 @@ const useAdminData = (): UseAdminDataResult => {
     setSuccessMessage('');
 
     try {
-      await createPortfolioProject(project, imageFile || undefined);
+      const { leftoverPublicPaths } = await createPortfolioProject(project, imageFile || undefined);
+      setError(await removeLeftoverPublicImages(leftoverPublicPaths));
       setSuccessMessage('포트폴리오 프로젝트가 성공적으로 추가되었습니다.');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
@@ -208,7 +231,8 @@ const useAdminData = (): UseAdminDataResult => {
     setError('');
 
     try {
-      await updatePortfolioProject(project.id, project, imageFile || undefined);
+      const { leftoverPublicPaths } = await updatePortfolioProject(project.id, project, imageFile || undefined);
+      setError(await removeLeftoverPublicImages(leftoverPublicPaths));
       setSuccessMessage('포트폴리오 프로젝트가 성공적으로 업데이트되었습니다.');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {

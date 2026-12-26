@@ -106,12 +106,14 @@ Storage uploads are not part of these tests.
 ## Storage Rules
 
 ```sh
-firebase emulators:exec --only firestore,storage --project demo-portfolio-rules "node --test tests/storage.rules.test.mjs"
+firebase emulators:exec --only firestore,storage --project demo-portfolio-rules "node --test tests/storage.rules.test.mjs tests/private-images.test.mjs"
 ```
 
 Covers opening an image without login, denied folder listing, and administrator
 upload, replacement and deletion. `get` also exposes file metadata, including the
-download token, so image privacy still depends on the path staying unknown.
+download token, so public images stay reachable by path. Private project images live under
+`private/`, where only administrators can read files or metadata. The second suite
+runs the real save helpers through both visibility switches.
 
 Writes are limited to administrators and to JPEG, PNG, WebP or GIF files under 10MB.
 Compare with the active rules before deploying.
